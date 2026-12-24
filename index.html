@@ -2378,6 +2378,18 @@
     window.__BUMDES_CLOUD__ = result;
     return result;
   }
+  async function bumdesRefreshAfterLogin() {
+    if (typeof sb === 'undefined') return;
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    await bumdesSyncInitialData();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    bumdesRefreshAfterLogin().catch((err) => {
+      console.warn('Sinkronisasi awal tertunda:', err.message);
+    });
+  });
 </script>
 
 </body>
