@@ -2239,6 +2239,99 @@
       bindEvents();
       renderAll();
     })();
-  </script>
+  </script><!-- Overlay Login BUMDes -->
+<div id="bumdes-login-modal" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.72);padding:16px;">
+  <form id="bumdes-login-form" style="width:100%;max-width:380px;background:#fff;border-radius:14px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,.25);font-family:system-ui,sans-serif;">
+    <h3 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Login Pengurus BUMDes</h3>
+    <p style="margin:0 0 16px;font-size:13px;color:#475569;">Masuk sesuai akun peran untuk melihat atau mengelola data.</p>
+    <label style="display:block;font-size:13px;margin-bottom:4px;color:#334155;">Email</label>
+    <input id="login-email" type="email" required placeholder="pldbungursari@gmail.com" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;">
+    <label style="display:block;font-size:13px;margin-bottom:4px;color:#334155;">Password</label>
+    <input id="login-password" type="password" required placeholder="••••••••" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:14px;">
+    <div id="login-error" style="display:none;font-size:13px;color:#b91c1c;margin-bottom:10px;"></div>
+    <button type="submit" style="width:100%;padding:11px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:600;cursor:pointer;">Masuk</button>
+  </form>
+</div>
+
+<!-- Badge Peran & Logout -->
+<div id="bumdes-session-bar" style="display:none;position:fixed;right:12px;bottom:12px;z-index:9990;background:#0f172a;color:#fff;padding:8px 12px;border-radius:999px;font-size:12px;font-family:system-ui,sans-serif;gap:8px;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,.2);">
+  <span id="bumdes-role-label">Mode: -</span>
+  <button id="bumdes-logout-btn" type="button" style="border:0;border-radius:999px;padding:4px 10px;background:#e2e8f0;color:#0f172a;font-weight:600;cursor:pointer;">Keluar</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://gcatjdklpqiojpwenyjw.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_kpdMJqMQD4pbxNE_7Sfjpw_nVZweole';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function ambilProfilPengurus(userId) {
+    const { data, error } = await sb
+      .from('profiles')
+      .select('nama, role')
+      .eq('id', userId)
+      .single();
+    if (error || !data) return { nama: 'Pengurus', role: 'viewer' };
+    return data;
+  }
+
+  function setEditAccess(bolehEdit) {
+    document.querySelectorAll('[data-requires-edit="true"]').forEach((el) => {
+      el.style.display = bolehEdit ? '' : 'none';
+      if ('disabled' in el) el.disabled = !bolehEdit;
+    });
+  }
+
+  async function sinkronkanSesi() {
+    const modal = document.getElementById('bumdes-login-modal');
+    const bar = document.getElementById('bumdes-session-bar');
+    const roleLabel = document.getElementById('bumdes-role-label');
+    const { data: { session } } = await sb.auth.getSession();
+
+    if (!session) {
+      modal.style.display = 'flex';
+      bar.style.display = 'none';
+      setEditAccess(false);
+      return;
+    }
+
+    modal.style.display = 'none';
+    const profil = await ambilProfilPengurus(session.user.id);
+    const bolehEdit = profil.role === 'bendahara';
+    setEditAccess(bolehEdit);
+
+    roleLabel.textContent = `${profil.role} (${session.user.email})`;
+    bar.style.display = 'flex';
+  }
+
+  document.getElementById('bumdes-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('login-error');
+    errBox.style.display = 'none';
+
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      errBox.textContent = 'Login gagal: ' + error.message;
+      errBox.style.display = 'block';
+      return;
+    }
+    await sinkronkanSesi();
+  });
+
+  document.getElementById('bumdes-logout-btn').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    await sinkronkanSesi();
+  });
+
+  sb.auth.onAuthStateChange(() => {
+    sinkronkanSesi();
+  });
+
+  sinkronkanSesi();
+</script>
+
 </body>
 </html>
