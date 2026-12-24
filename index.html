@@ -2358,6 +2358,65 @@
   sb.auth.onAuthStateChange(() => {
     sinkronkanSesi();
   });
+  let __bumdesBolehEdit = false;
+
+  function bumdesTerapkanKunciUI(bolehEdit) {
+    __bumdesBolehEdit = !!bolehEdit;
+    const kataKunciEdit = [
+      'tambah', 'simpan', 'edit', 'ubah', 'hapus', 'batal',
+      'pendapatan', 'beban', 'aset', 'permodalan', 'catat', 'input', 'baru'
+    ];
+
+    document.querySelectorAll('button, [role="button"], a').forEach((el) => {
+      if (el.id === 'bumdes-logout-btn' || el.closest('#bumdes-login-modal')) return;
+      if (el.dataset.allowViewer === 'true') return;
+
+      const teks = (el.innerText || el.textContent || '').trim().toLowerCase();
+      const kenaKunci =
+        el.dataset.requiresEdit === 'true' ||
+        kataKunciEdit.some((k) => teks === k || teks.includes(k));
+
+      if (!kenaKunci) return;
+      el.disabled = !__bumdesBolehEdit;
+      el.style.opacity = __bumdesBolehEdit ? '' : '0.45';
+      el.style.pointerEvents = __bumdesBolehEdit ? '' : 'none';
+      el.setAttribute('aria-disabled', String(!__bumdesBolehEdit));
+    });
+
+    document.querySelectorAll('input, select, textarea').forEach((field) => {
+      if (field.closest('#bumdes-login-modal')) return;
+      field.disabled = !__bumdesBolehEdit;
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (__bumdesBolehEdit) return;
+    const target = e.target.closest('button, [role="button"], [data-requires-edit="true"]');
+    if (!target) return;
+    if (target.id === 'bumdes-logout-btn' || target.closest('#bumdes-login-modal')) return;
+    if (target.dataset.allowViewer === 'true') return;
+
+    const teks = (target.innerText || target.textContent || '').trim().toLowerCase();
+    const isEdit =
+      target.dataset.requiresEdit === 'true' ||
+      ['tambah', 'simpan', 'edit', 'ubah', 'hapus', 'pendapatan', 'beban', 'aset', 'permodalan', 'catat', 'input']
+        .some((k) => teks.includes(k));
+
+    if (isEdit) {
+      e.preventDefault();
+      e.stopPropagation();
+      alert('Mode baca saja: hanya Bendahara yang dapat menambah atau mengubah data.');
+    }
+  }, true);
+
+  const __bumdesObserver = new MutationObserver(() => {
+    bumdesTerapkanKunciUI(__bumdesBolehEdit);
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    if (document.body) {
+      __bumdesObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  });
 
   sinkronkanSesi();
 </script>
