@@ -2332,6 +2332,53 @@
 
   sinkronkanSesi();
 </script>
+<script>
+  if (typeof sb !== 'undefined' && !window.sb) {
+    window.sb = sb;
+  }
+
+  async function bumdesLoadCloud(tableName) {
+    if (!window.sb) return null;
+    const { data, error } = await window.sb.from(tableName).select('*');
+    if (error) {
+      console.warn('Gagal baca ' + tableName + ':', error.message);
+      return null;
+    }
+    return data;
+  }
+
+  async function bumdesUpsertCloud(tableName, rows) {
+    if (!window.sb) throw new Error('Koneksi Supabase belum siap');
+    const payload = Array.isArray(rows) ? rows : [rows];
+    const { data, error } = await window.sb
+      .from(tableName)
+      .upsert(payload)
+      .select();
+    if (error) {
+      throw new Error('Ditolak database (' + tableName + '): ' + error.message);
+    }
+    return data;
+  }
+
+  async function bumdesDeleteCloud(tableName, id) {
+    if (!window.sb) throw new Error('Koneksi Supabase belum siap');
+    const { error } = await window.sb.from(tableName).delete().eq('id', id);
+    if (error) {
+      throw new Error('Gagal hapus (' + tableName + '): ' + error.message);
+    }
+  }
+
+  async function bumdesSyncInitialData() {
+    const tables = ['transaksi', 'aset', 'permodalan', 'pengaturan_bumdes'];
+    const result = {};
+    for (const t of tables) {
+      const rows = await bumdesLoadCloud(t);
+      if (rows !== null) result[t] = rows;
+    }
+    window.__BUMDES_CLOUD__ = result;
+    return result;
+  }
+</script>
 
 </body>
 </html>
