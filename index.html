@@ -2338,16 +2338,26 @@ const bolehEdit = roleNormalized === 'bendahara';
       const isAksiEdit = btn.dataset.requiresEdit === 'true' || kataKunciEdit.some((k) => teks === k || teks.startsWith(k + ' '));
       if (!isAksiEdit) return;
       btn.disabled = !bolehEdit;
-      btn.style.opacity = bolehEdit ? '' : '0.45';
-      btn.style.pointerEvents = bolehEdit ? '' : 'none';
-      btn.title = bolehEdit ? '' : 'Hanya bendahara yang dapat mengubah data';
+if (bolehEdit) {
+  btn.removeAttribute('disabled');
+} else {
+  btn.setAttribute('disabled', '');
+}
+btn.style.opacity = bolehEdit ? '' : '0.45';
+btn.style.pointerEvents = bolehEdit ? '' : 'none';
+btn.setAttribute('aria-disabled', String(!bolehEdit));
+btn.title = bolehEdit ? '' : 'Hanya bendahara yang dapat mengubah data';
+      
     });
 
     document.querySelectorAll('input, select, textarea').forEach((field) => {
       if (field.closest('#bumdes-login-modal')) return;
       field.disabled = !bolehEdit;
     });
-}
+    if (typeof bumdesTerapkanKunciUI === 'function') {
+      bumdesTerapkanKunciUI(bolehEdit);
+  }
+  }
 
   document.getElementById('bumdes-login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
