@@ -2299,6 +2299,19 @@
     const profil = await ambilProfilPengurus(session.user.id);
     const bolehEdit = profil.role === 'bendahara';
     setEditAccess(bolehEdit);
+    const labelRole = profil.role === 'bendahara'
+      ? 'Bendahara'
+      : profil.role === 'direktur'
+        ? 'Direktur'
+        : 'Pengawas';
+
+    document.querySelectorAll('button, span, div, p').forEach((el) => {
+      if (el.children.length > 0) return;
+      const t = el.textContent.trim();
+      if (t === 'Bendahara') el.textContent = labelRole;
+      else if (t === 'Peran: Bendahara') el.textContent = 'Peran: ' + labelRole;
+      else if (t.includes('· Bendahara')) el.textContent = t.replace('· Bendahara', '· ' + labelRole);
+    });
 
     roleLabel.textContent = `${profil.role} (${session.user.email})`;
     bar.style.display = 'flex';
