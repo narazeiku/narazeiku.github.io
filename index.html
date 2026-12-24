@@ -2312,7 +2312,18 @@
       else if (t === 'Peran: Bendahara') el.textContent = 'Peran: ' + labelRole;
       else if (t.includes('· Bendahara')) el.textContent = t.replace('· Bendahara', '· ' + labelRole);
     });
+    const namaPengurus = (profil && profil.nama ? profil.nama : 'Pengurus')
+      .replace(/\s*BUMDes$/i, '')
+      .trim();
 
+    document.querySelectorAll('h1, h2, h3, h4, p, span, div').forEach((el) => {
+      if (el.children.length > 0) return;
+      const t = (el.textContent || '').trim();
+      if (/^halo,\s*misbah!?$/i.test(t)) {
+        el.textContent = `Halo, ${namaPengurus}!`;
+      }
+    });
+    
     roleLabel.textContent = `${profil.role} (${session.user.email})`;
     bar.style.display = 'flex';
       const kataKunciEdit = ['tambah', 'simpan', 'edit', 'ubah', 'hapus', 'pendapatan', 'beban', 'aset', 'permodalan'];
