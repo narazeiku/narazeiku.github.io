@@ -2316,13 +2316,16 @@
       .replace(/\s*BUMDes$/i, '')
       .trim();
 
-    document.querySelectorAll('h1, h2, h3, h4, p, span, div').forEach((el) => {
+        document.querySelectorAll('h1, h2, h3, h4, p, span, div, strong, b').forEach((el) => {
       if (el.children.length > 0) return;
       const t = (el.textContent || '').trim();
-      if (/^halo,\s*misbah!?$/i.test(t)) {
-        el.textContent = `Halo, ${namaPengurus}!`;
+      if (/halo,\s*misbah/i.test(t)) {
+        el.textContent = t.replace(/misbah!?/i, `${namaPengurus}!`);
+      } else if (/^misbah!?$/i.test(t)) {
+        el.textContent = `${namaPengurus}!`;
       }
     });
+    
     
     roleLabel.textContent = `${profil.role} (${session.user.email})`;
     bar.style.display = 'flex';
