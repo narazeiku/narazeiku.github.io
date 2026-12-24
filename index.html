@@ -2297,13 +2297,15 @@
 
     modal.style.display = 'none';
     const profil = await ambilProfilPengurus(session.user.id);
-    const bolehEdit = profil.role === 'bendahara';
+const roleNormalized = String(profil?.role || '').trim().toLowerCase();
+const bolehEdit = roleNormalized === 'bendahara';
+    
     setEditAccess(bolehEdit);
-    const labelRole = profil.role === 'bendahara'
-      ? 'Bendahara'
-      : profil.role === 'direktur'
-        ? 'Direktur'
-        : 'Pengawas';
+  const labelRole = roleNormalized === 'bendahara'
+  ? 'Bendahara'
+  : roleNormalized === 'direktur'
+    ? 'Direktur'
+    : 'Pengawas';
 
     document.querySelectorAll('button, span, div, p').forEach((el) => {
       if (el.children.length > 0) return;
