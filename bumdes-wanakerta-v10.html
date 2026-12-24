@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUMDes Bumi Raharja - Desa Wanakerta</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --mint: #e6f2ea;
+      --mint-2: #f1f7f3;
+      --crimson: #c81e2b;
+      --crimson-dark: #9f1520;
+      --crimson-soft: #fdecee;
+      --primary: #1b7a3e;
+      --primary-dark: #145c2f;
+      --indigo: #2f368e;
+      --indigo-soft: #eef0fa;
+      --silver: #d1d5db;
+      --ink: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --danger: #c81e2b;
+      --danger-soft: #fdecee;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --shadow: 0 6px 20px rgba(47, 54, 142, 0.08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    .app-shell { max-width: 980px; margin: 0 auto; min-height: 100vh; padding-bottom: 96px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #2f368e 0%, #1e2566 68%, #3b49b8 100%);
+      color: #fff; border-bottom: 3px solid var(--crimson);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 999px; background: #fff; border: 2px solid var(--silver);
+      display: grid; place-items: center; font-weight: 800; color: var(--indigo); flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: rgba(255,255,255,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn {
+      border: 1px solid rgba(255,255,255,0.32); background: rgba(255,255,255,0.14);
+      color: #fff; border-radius: 11px; height: 36px; padding: 0 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(15,41,30,0.38); display: none; }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 84vw; background: #fff; z-index: 61;
+      padding: 16px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+    }
+    .drawer-item {
+      width: 100%; text-align: left; border: 0; background: transparent; padding: 11px 12px;
+      border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer;
+    }
+    .drawer-item.active, .drawer-item:hover { background: var(--mint-2); color: var(--primary-dark); }
+    .main { padding: 14px 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .hero-card {
+      background: linear-gradient(135deg, #2f368e 0%, #1e2566 64%, #3b49b8 100%);
+      color: #fff; border-left: 5px solid var(--crimson); border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .pill { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--crimson); color: #fff; }
+    .pill-green { background: rgba(255,255,255,0.2); color: #fff; }
+    .balance-big { font-size: clamp(24px, 6vw, 34px); font-weight: 800; color: var(--indigo); margin: 6px 0 4px; }
+    .card { background: #fff; border: 1px solid var(--silver); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0 4px; }
+    @media (max-width: 540px) { .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .quick-btn {
+      border: 1px solid var(--silver); background: #fff; color: var(--ink); border-radius: 14px;
+      padding: 12px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .quick-btn:hover { border-color: var(--primary); background: var(--mint-2); }
+    .quick-icon {
+      width: 36px; height: 36px; border-radius: 11px; background: var(--mint-2); border: 1px solid var(--silver);
+      color: var(--primary-dark); display: grid; place-items: center; font-size: 18px;
+    }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; flex-wrap: wrap; }
+    .section-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--indigo); }
+    .link-btn { border: 0; background: transparent; color: var(--primary); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .list-card { padding: 0; overflow: hidden; }
+    .list-item {
+      width: 100%; border: 0; border-bottom: 1px solid #e6f0e9; background: #fff;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .item-title { font-size: 14px; font-weight: 700; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .amount-pos { color: var(--primary-dark); font-weight: 800; font-size: 13px; white-space: nowrap; }
+    .amount-neg { color: var(--danger); font-weight: 800; font-size: 13px; white-space: nowrap; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 4px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
+    .btn { border: 1px solid var(--border); background: #fff; color: var(--ink); border-radius: 11px; padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-primary { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+    .btn-outline { background: var(--mint-2); border-color: var(--primary); color: var(--primary-dark); }
+    .btn-indigo { background: var(--indigo-soft); border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-soft { background: var(--danger-soft); border-color: #f5b7bd; color: var(--crimson-dark); }
+    .input, .select, textarea { width: 100%; border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; font-size: 13px; background: #fff; font-family: inherit; }
+    .select-sm, .input-sm { width: auto; min-width: 120px; flex: 1 1 130px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: #fff;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 4px;
+    }
+    .nav-btn { border: 0; background: transparent; color: var(--muted); border-radius: 10px; padding: 6px 2px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .nav-btn.active { background: var(--crimson-soft); color: var(--crimson-dark); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { width: 100%; max-width: 780px; max-height: 90vh; background: #fff; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+    .modal-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--indigo); }
+    .modal-body { padding: 14px 16px; overflow-y: auto; }
+    .modal-foot { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; background: #f9fcfa; }
+    .toast {
+      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(16px); z-index: 95;
+      background: #111827; color: #fff; padding: 9px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .lpj-doc { color: #111827; font-size: 13px; line-height: 1.55; }
+    .lpj-kop { text-align: center; border-bottom: 3px double #1e2566; padding-bottom: 10px; margin-bottom: 14px; }
+    .lpj-kop h2 { margin: 0; font-size: 17px; letter-spacing: 0.04em; color: #1e2566; text-transform: uppercase; }
+    .lpj-kop .lpj-desa { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .lpj-kop .lpj-meta { font-size: 11.5px; color: #4b5563; margin-top: 2px; }
+    .lpj-section { margin-bottom: 14px; }
+    .lpj-section h3 { margin: 0 0 6px; font-size: 13.5px; color: #1e2566; border-left: 4px solid #c81e2b; padding-left: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 4px; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; }
+    th { background: #f1f5f9; color: #1e2566; }
+    .num { text-align: right; white-space: nowrap; }
+    .lpj-ttd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; text-align: center; font-size: 12px; }
+    .lpj-ttd-line { margin-top: 54px; font-weight: 700; text-decoration: underline; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #report-modal, #report-modal * { visibility: visible; }
+      #report-modal { position: static; background: none; padding: 0; }
+      .modal-head, .modal-foot { display: none !important; }
+      .modal-sheet { box-shadow: none; max-height: none; border: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn" id="btn-open-drawer">&#9776;</button>
+        <div class="brand-badge">BR</div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="header-brand">Bumi Raharja BUMDes</div>
+          <div class="brand-sub" id="header-sub">Desa Wanakerta · Bendahara</div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="role-badge">Bendahara</button>
+    </header>
+
+    <div class="drawer-backdrop" id="drawer-backdrop">
+      <aside class="drawer">
+        <div class="brand-title" style="color:var(--indigo);margin-bottom:8px;">Menu BUMDes</div>
+        <button type="button" class="drawer-item active" data-drawer-nav="beranda">Beranda</button>
+        <button type="button" class="drawer-item" data-drawer-nav="kas">Buku kas</button>
+        <button type="button" class="drawer-item" data-drawer-nav="unit">Unit usaha</button>
+        <button type="button" class="drawer-item" data-drawer-nav="aset">Aset &amp; penyusutan</button>
+        <button type="button" class="drawer-item" data-drawer-nav="permodalan">Permodalan (2017–2026)</button>
+        <button type="button" class="drawer-item" data-drawer-nav="arus-kas">Arus kas</button>
+        <button type="button" class="drawer-item" data-drawer-nav="laporan">Laporan keuangan</button>
+        <button type="button" class="drawer-item" data-drawer-nav="lainnya">Lainnya &amp; pengaturan</button>
+      </aside>
+    </div>
+
+    <main class="main">
+      <!-- BERANDA -->
+      <section class="view active" id="view-beranda">
+        <div class="hero-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="font-size:12px;opacity:0.88;">Selamat datang · BUMDes Bumi Raharja</div>
+            <span class="pill pill-green" id="hero-role-pill">Peran: Bendahara</span>
+          </div>
+          <div style="font-size:20px;font-weight:800;margin-top:4px;" id="greeting-name">Halo, Dewi Rahmawati!</div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="pill">SIAP PAKAI</span>
+            <span style="font-size:12px;opacity:0.88;" id="hero-cap-summary">Permodalan 2017–2026 aktif</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="item-sub">Kas &amp; bank</div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div class="balance-big" id="hero-cash">Rp0</div>
+            <div class="item-sub" id="hero-profit">Laba 2026: Rp0</div>
+          </div>
+
+          <div class="quick-grid">
+            <button type="button" class="quick-btn" id="quick-income"><span class="quick-icon">+</span><span>Pendapatan</span></button>
+            <button type="button" class="quick-btn" id="quick-expense"><span class="quick-icon">&#128722;</span><span>Beban</span></button>
+            <button type="button" class="quick-btn" id="quick-pl"><span class="quick-icon">&#128200;</span><span>Laba rugi</span></button>
+            <button type="button" class="quick-btn" id="quick-lpj"><span class="quick-icon">&#128424;</span><span>LPJ tahunan</span></button>
+          </div>
+        </div>
+
+        <div class="quick-grid" style="margin-top:0;margin-bottom:14px;">
+          <button type="button" class="quick-btn" data-jump="kas"><span class="quick-icon">&#128221;</span><span>Buku kas</span></button>
+          <button type="button" class="quick-btn" data-jump="unit"><span class="quick-icon">&#127978;</span><span>Unit usaha</span></button>
+          <button type="button" class="quick-btn" data-jump="aset"><span class="quick-icon">&#128230;</span><span>Penyusutan aset</span></button>
+          <button type="button" class="quick-btn" data-jump="permodalan"><span class="quick-icon">&#128176;</span><span>Permodalan 2017</span></button>
+        </div>
+
+        <div class="quick-grid" style="margin-top:0;margin-bottom:14px;">
+          <button type="button" class="quick-btn" data-jump="arus-kas"><span class="quick-icon">&#128185;</span><span>Arus kas</span></button>
+          <button type="button" class="quick-btn" data-jump="laporan"><span class="quick-icon">&#128424;</span><span>Laporan</span></button>
+          <button type="button" class="quick-btn" data-jump="lainnya"><span class="quick-icon">&#9881;</span><span>Pengaturan</span></button>
+          <button type="button" class="quick-btn" id="btn-wa-hero"><span class="quick-icon">&#128172;</span><span>Ringkasan WA</span></button>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title">Kinerja unit 2026</h2>
+          <button type="button" class="link-btn" data-jump="unit">Detail</button>
+        </div>
+        <div class="card list-card" id="home-unit-list"></div>
+      </section>
+
+      <!-- BUKU KAS -->
+      <section class="view" id="view-kas">
+        <div class="section-head">
+          <h2 class="section-title">Buku kas</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-tx">+ Transaksi</button>
+        </div>
+        <div class="filter-row">
+          <select id="kas-year" class="select select-sm"></select>
+          <select id="kas-type" class="select select-sm">
+            <option value="all">Semua Jenis</option>
+            <option value="pendapatan">Pendapatan</option>
+            <option value="beban">Beban</option>
+          </select>
+          <input type="search" id="kas-search" class="input input-sm" placeholder="Cari keterangan / unit..." />
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">Total Pendapatan</div><div class="stat-val amount-pos" id="kas-sum-inc">Rp0</div></div>
+          <div class="stat-box"><div class="stat-label">Total Beban</div><div class="stat-val amount-neg" id="kas-sum-exp">Rp0</div></div>
+        </div>
+        <div class="card list-card" id="kas-list"></div>
+      </section>
+
+      <!-- UNIT USAHA -->
+      <section class="view" id="view-unit">
+        <div class="section-head">
+          <h2 class="section-title">Unit usaha</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-unit">+ Tambah Unit</button>
+        </div>
+        <div class="card list-card" id="unit-list"></div>
+      </section>
+
+      <!-- ASET & PENYUSUTAN -->
+      <section class="view" id="view-aset">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Penyusutan aset (Garis Lurus)</h2>
+            <div class="item-sub">Terhubung otomatis ke Laba Rugi &amp; LPJ Tahunan</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-asset">+ Tambah Aset</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">Beban Penyusutan / Tahun</div><div class="stat-val amount-neg" id="asset-total-annual">Rp0</div></div>
+          <div class="stat-box"><div class="stat-label">Nilai Buku Bersih Aset</div><div class="stat-val" id="asset-total-book">Rp0</div></div>
+        </div>
+        <div class="card list-card" id="asset-list"></div>
+      </section>
+
+      <!-- PERMODALAN 2017–2026 -->
+      <section class="view" id="view-permodalan">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Permodalan tahunan (2017–2026)</h2>
+            <div class="item-sub">Rekap penyertaan modal desa &amp; kumulatif per tahun</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-capital">+ Catat Modal</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-label">Total Modal 2017–2026</div><div class="stat-val amount-pos" id="cap-total-all">Rp0</div></div>
+          <div class="stat-box"><div class="stat-label">Jumlah Catatan Modal</div><div class="stat-val" id="cap-total-count">0</div></div>
+        </div>
+        <div class="card list-card" id="capital-recap-list"></div>
+        <div class="card list-card" id="capital-entries-list"></div>
+      </section>
+
+      <!-- ARUS KAS -->
+      <section class="view" id="view-arus-kas">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Laporan arus kas</h2>
+            <div class="item-sub">Aktivitas Operasi, Investasi (Aset), &amp; Pendanaan (Modal)</div>
+          </div>
+          <select id="cf-year" class="select select-sm"></select>
+        </div>
+        <div class="card" id="cashflow-card"></div>
+      </section>
+
+      <!-- LAPORAN KEUANGAN -->
+      <section class="view" id="view-laporan">
+        <div class="section-head"><h2 class="section-title">Laporan keuangan</h2></div>
+        <div class="card list-card">
+          <button type="button" class="list-item" id="rep-pl"><div><div class="item-title">Laporan Laba Rugi</div><div class="item-sub">Pendapatan, beban kas &amp; penyusutan aset</div></div><span class="amount-pos">Buka</span></button>
+          <button type="button" class="list-item" id="rep-cf"><div><div class="item-title">Laporan Arus Kas</div><div class="item-sub">Operasi, investasi &amp; pendanaan</div></div><span class="amount-pos">Buka</span></button>
+          <button type="button" class="list-item" id="rep-cap"><div><div class="item-title">Rekap Permodalan 2017–2026</div><div class="item-sub">Penyertaan modal tahunan &amp; kumulatif</div></div><span class="amount-pos">Buka</span></button>
+          <button type="button" class="list-item" id="rep-lpj"><div><div class="item-title">LPJ Tahunan BUMDes</div><div class="item-sub">Format resmi lengkap + tanda tangan &amp; cetak PDF</div></div><span class="amount-pos">Buka</span></button>
+        </div>
+      </section>
+
+      <!-- LAINNYA & PENGATURAN -->
+      <section class="view" id="view-lainnya">
+        <div class="section-head"><h2 class="section-title">Pengaturan &amp; data</h2></div>
+        <div class="card">
+          <div class="grid-2">
+            <div class="field"><label>Nama BUMDes</label><input type="text" id="prof-name" class="input" /></div>
+            <div class="field"><label>Desa</label><input type="text" id="prof-desa" class="input" /></div>
+            <div class="field"><label>Bendahara</label><input type="text" id="prof-user" class="input" /></div>
+            <div class="field"><label>Tahun Buku Aktif</label><input type="number" id="prof-year" class="input" min="2017" max="2035" /></div>
+          </div>
+          <div class="row-actions" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-prof">Simpan Profil</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-seed-demo">Muat Data Demo 2017–2026</button>
+            <button type="button" class="btn btn-indigo btn-sm" id="btn-backup-json">Backup JSON</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" id="btn-reset-all">Reset Semua</button>
+          </div>
+        </div>
+
+        <div class="card" id="shu-card">
+          <div class="section-head" style="margin-top:0;">
+            <div>
+              <h3 class="section-title" style="font-size:15px;">Pembagian hasil usaha (SHU)</h3>
+              <div class="item-sub">Persentase otomatis tersinkron ke LPJ Tahunan, Word (.doc), &amp; Excel (.xls)</div>
+            </div>
+            <span class="pill" id="shu-total-pill">Total: 100%</span>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>PADes (Pendapatan Asli Desa) %</label><input type="number" id="shu-pades" class="input" min="0" max="100" step="0.5" /></div>
+            <div class="field"><label>Cadangan / laba ditahan %</label><input type="number" id="shu-reserve" class="input" min="0" max="100" step="0.5" /></div>
+            <div class="field"><label>Insentif pengelola %</label><input type="number" id="shu-incentive" class="input" min="0" max="100" step="0.5" /></div>
+            <div class="field"><label>Dana sosial / pemberdayaan %</label><input type="number" id="shu-social" class="input" min="0" max="100" step="0.5" /></div>
+          </div>
+          <div id="shu-preview" style="margin-top:6px;"></div>
+          <div class="row-actions" style="margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-shu">Simpan Pembagian SHU</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-reset-shu">Default 40/30/20/10</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-nav="beranda">Beranda</button>
+      <button type="button" class="nav-btn" data-nav="kas">Kas</button>
+      <button type="button" class="nav-btn" data-nav="unit">Unit</button>
+      <button type="button" class="nav-btn" data-nav="laporan">Laporan</button>
+      <button type="button" class="nav-btn" data-nav="lainnya">Lainnya</button>
+    </nav>
+  </div>
+
+  <!-- MODAL TRANSAKSI -->
+  <div class="modal-backdrop" id="tx-modal">
+    <div class="modal-sheet">
+      <div class="modal-head"><h3 class="modal-title" id="tx-modal-title">Catat Transaksi</h3><button type="button" class="btn btn-sm" id="tx-close">&times;</button></div>
+      <form id="tx-form" class="modal-body">
+        <input type="hidden" id="tx-type" value="pendapatan" />
+        <input type="hidden" id="tx-edit-idx" value="" />
+        <div class="grid-2">
+          <div class="field"><label>Tanggal</label><input type="date" id="tx-date" class="input" required /></div>
+          <div class="field"><label>Unit Usaha</label><select id="tx-unit" class="select"></select></div>
+        </div>
+        <div class="field"><label>Keterangan</label><input type="text" id="tx-desc" class="input" required /></div>
+        <div class="field"><label>Nominal (Rp)</label><input type="number" id="tx-amount" class="input" min="1" required /></div>
+        <div class="modal-foot" style="padding:10px 0 0;border:0;background:transparent;">
+          <button type="button" class="btn" id="tx-cancel">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL UNIT -->
+  <div class="modal-backdrop" id="unit-modal">
+    <div class="modal-sheet">
+      <div class="modal-head"><h3 class="modal-title" id="unit-modal-title">Tambah Unit Usaha</h3><button type="button" class="btn btn-sm" id="unit-close">&times;</button></div>
+      <form id="unit-form" class="modal-body">
+        <input type="hidden" id="unit-old-name" />
+        <div class="field"><label>Nama Unit Usaha</label><input type="text" id="unit-name-input" class="input" required /></div>
+        <div class="field"><label>Keterangan</label><input type="text" id="unit-desc-input" class="input" /></div>
+        <div class="modal-foot" style="padding:10px 0 0;border:0;background:transparent;">
+          <button type="button" class="btn" id="unit-cancel">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Unit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ASET -->
+  <div class="modal-backdrop" id="asset-modal">
+    <div class="modal-sheet">
+      <div class="modal-head"><h3 class="modal-title">Tambah Aset Tetap</h3><button type="button" class="btn btn-sm" id="asset-close">&times;</button></div>
+      <form id="asset-form" class="modal-body">
+        <div class="field"><label>Nama Aset</label><input type="text" id="asset-name" class="input" required placeholder="Contoh: Kendaraan Operasional / Komputer" /></div>
+        <div class="grid-2">
+          <div class="field"><label>Tahun Perolehan</label><input type="number" id="asset-year" class="input" min="2017" max="2035" value="2024" required /></div>
+          <div class="field"><label>Umur Ekonomis (Tahun)</label><input type="number" id="asset-life" class="input" min="1" max="30" value="5" required /></div>
+        </div>
+        <div class="field"><label>Harga Perolehan (Rp)</label><input type="number" id="asset-cost" class="input" min="1" required /></div>
+        <div class="modal-foot" style="padding:10px 0 0;border:0;background:transparent;">
+          <button type="button" class="btn" id="asset-cancel">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Aset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PERMODALAN -->
+  <div class="modal-backdrop" id="cap-modal">
+    <div class="modal-sheet">
+      <div class="modal-head"><h3 class="modal-title">Catat Penyertaan Modal</h3><button type="button" class="btn btn-sm" id="cap-close">&times;</button></div>
+      <form id="cap-form" class="modal-body">
+        <div class="grid-2">
+          <div class="field"><label>Tahun (2017–2026)</label><input type="number" id="cap-year" class="input" min="2017" max="2035" value="2026" required /></div>
+          <div class="field"><label>Sumber Modal</label><input type="text" id="cap-source" class="input" required placeholder="APBDes / Dana Desa" /></div>
+        </div>
+        <div class="field"><label>Nominal Modal (Rp)</label><input type="number" id="cap-amount" class="input" min="1" required /></div>
+        <div class="modal-foot" style="padding:10px 0 0;border:0;background:transparent;">
+          <button type="button" class="btn" id="cap-cancel">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Modal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL LAPORAN -->
+  <div class="modal-backdrop" id="report-modal">
+    <div class="modal-sheet">
+      <div class="modal-head"><h3 class="modal-title" id="report-modal-title">Laporan</h3><button type="button" class="btn btn-sm" id="report-close">&times;</button></div>
+      <div class="modal-body" id="report-modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-indigo" id="report-export-doc">Unduh Word (.doc)</button>
+        <button type="button" class="btn btn-outline" id="report-export-xls">Unduh Excel (.xls)</button>
+        <button type="button" class="btn btn-outline" id="report-print">Cetak / PDF</button>
+        <button type="button" class="btn btn-primary" id="report-done">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      var KEY = "bumdes_wanakerta_full_v2";
+      var DEFAULT_DATA = {
+        profile: { name: "BUMDes Bumi Raharja", desa: "Wanakerta", user: "Dewi Rahmawati", year: 2026 },
+        units: [
+          { name: "Simpan Pinjam", desc: "Layanan pinjaman & angsuran warga" },
+          { name: "Pertokoan / Sembako", desc: "Penjualan kebutuhan pokok desa" },
+          { name: "Jasa Desa", desc: "Administrasi & operasional jasa" }
+        ],
+        tx: [],
+        assets: [
+          { name: "Komputer & Printer Kasir", year: 2023, life: 4, cost: 8000000 },
+          { name: "Motor Operasional Unit", year: 2022, life: 8, cost: 16000000 }
+        ],
+        capitals: [],
+        shuShares: { pades: 40, reserve: 30, incentive: 20, social: 10 }
+      };
+
+      function el(id) { return document.getElementById(id); }
+      function esc(s) { return String(s || "").replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+      function fmtRp(n) { return "Rp" + Number(n || 0).toLocaleString("id-ID"); }
+      function showToast(msg) {
+        var t = el("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+      }
+
+      function loadData() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+          var d = JSON.parse(raw);
+          return {
+            profile: Object.assign({}, DEFAULT_DATA.profile, d.profile || {}),
+            units: Array.isArray(d.units) ? d.units : DEFAULT_DATA.units.slice(),
+            tx: Array.isArray(d.tx) ? d.tx : [],
+            assets: Array.isArray(d.assets) ? d.assets : [],
+            capitals: Array.isArray(d.capitals) ? d.capitals : [],
+            shuShares: Object.assign({ pades: 40, reserve: 30, incentive: 20, social: 10 }, d.shuShares || {})
+          };
+        } catch (_) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+      }
+      function saveData(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+
+      function computeDepreciation(assets, targetYear) {
+        var annual = 0, book = 0;
+        var rows = assets.map(function (a) {
+          var cost = Number(a.cost || 0);
+          var life = Math.max(1, Number(a.life || 1));
+          var startY = Number(a.year || targetYear);
+          var perYear = Math.round(cost / life);
+          var elapsed = Math.max(0, Math.min(life, targetYear - startY + 1));
+          var accum = Math.min(cost, perYear * elapsed);
+          var netBook = Math.max(0, cost - accum);
+          var activeThisYear = (targetYear >= startY && targetYear < startY + life) ? perYear : 0;
+          annual += activeThisYear;
+          book += netBook;
+          return { asset: a, perYear: perYear, activeThisYear: activeThisYear, accum: accum, netBook: netBook };
+        });
+        return { annual: annual, book: book, rows: rows };
+      }
+
+      function renderAll() {
+        var d = loadData();
+        var yr = Number(d.profile.year || 2026);
+
+        el("header-brand").textContent = d.profile.name;
+        el("header-sub").textContent = "Desa " + d.profile.desa + " · Bendahara";
+        el("greeting-name").textContent = "Halo, " + d.profile.user + "!";
+
+        var inc = 0, exp = 0;
+        var unitStats = {};
+        d.units.forEach(function (u) { unitStats[u.name] = { inc: 0, exp: 0 }; });
+        d.tx.forEach(function (t) {
+          var amt = Number(t.amount || 0);
+          if (t.type === "pendapatan") inc += amt; else exp += amt;
+          if (!unitStats[t.unit]) unitStats[t.unit] = { inc: 0, exp: 0 };
+          if (t.type === "pendapatan") unitStats[t.unit].inc += amt; else unitStats[t.unit].exp += amt;
+        });
+
+        var dep = computeDepreciation(d.assets, yr);
+        var capTotal = d.capitals.reduce(function (s, c) { return s + Number(c.amount || 0); }, 0);
+        var cash = (inc - exp) + capTotal - dep.book;
+        var profit = inc - exp - dep.annual;
+
+        el("hero-cash").textContent = fmtRp(cash);
+        el("hero-profit").textContent = "Laba " + yr + ": " + fmtRp(profit);
+        el("hero-cap-summary").textContent = "Permodalan 2017–" + yr + ": " + fmtRp(capTotal);
+
+        // Unit
+        el("home-unit-list").innerHTML = d.units.map(function (u) {
+          var s = unitStats[u.name] || { inc: 0, exp: 0 };
+          var n = s.inc - s.exp;
+          return '<div class="list-item"><div><div class="item-title">' + esc(u.name) + '</div><div class="item-sub">Masuk ' + fmtRp(s.inc) + ' · Keluar ' + fmtRp(s.exp) + '</div></div><div class="' + (n >= 0 ? "amount-pos" : "amount-neg") + '">' + fmtRp(n) + '</div></div>';
+        }).join("");
+
+        el("unit-list").innerHTML = d.units.map(function (u, idx) {
+          var s = unitStats[u.name] || { inc: 0, exp: 0 };
+          return '<div class="list-item"><div><div class="item-title">' + esc(u.name) + '</div><div class="item-sub">' + esc(u.desc || "") + ' · Laba ' + fmtRp(s.inc - s.exp) + '</div></div><div class="row-actions"><button type="button" class="btn btn-sm btn-outline" data-edit-unit="' + idx + '">Edit</button><button type="button" class="btn btn-sm btn-danger-soft" data-del-unit="' + idx + '">Hapus</button></div></div>';
+        }).join("");
+
+        // Kas
+        var q = (el("kas-search").value || "").toLowerCase();
+        var tFilter = el("kas-type").value;
+        var filteredTx = d.tx.filter(function (t) {
+          if (tFilter !== "all" && t.type !== tFilter) return false;
+          if (q && (t.desc + " " + t.unit).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        el("kas-sum-inc").textContent = fmtRp(inc);
+        el("kas-sum-exp").textContent = fmtRp(exp);
+        el("kas-list").innerHTML = filteredTx.length ? filteredTx.slice().reverse().map(function (t) {
+          var realIdx = d.tx.indexOf(t);
+          var pos = t.type === "pendapatan";
+          return '<div class="list-item">' +
+            '<div style="min-width:0;">' +
+              '<div class="item-title">' + esc(t.desc) + '</div>' +
+              '<div class="item-sub">' + esc(t.date) + ' · ' + esc(t.unit) + '</div>' +
+            '</div>' +
+            '<div class="row-actions">' +
+              '<span class="' + (pos ? "amount-pos" : "amount-neg") + '">' + (pos ? "+" : "-") + fmtRp(t.amount) + '</span>' +
+              '<button type="button" class="btn btn-sm btn-outline" data-edit-tx="' + realIdx + '">Edit</button>' +
+              '<button type="button" class="btn btn-sm btn-danger-soft" data-del-tx="' + realIdx + '">Hapus</button>' +
+            '</div>' +
+          '</div>';
+        }).join("") : '<div class="list-item"><div class="item-sub">Belum ada transaksi.</div></div>';
+
+        // Aset
+        el("asset-total-annual").textContent = fmtRp(dep.annual);
+        el("asset-total-book").textContent = fmtRp(dep.book);
+        el("asset-list").innerHTML = dep.rows.length ? dep.rows.map(function (r, idx) {
+          return '<div class="list-item"><div><div class="item-title">' + esc(r.asset.name) + '</div><div class="item-sub">Perolehan ' + r.asset.year + ' · Umur ' + r.asset.life + ' th · Penyusutan/th ' + fmtRp(r.perYear) + ' · Buku ' + fmtRp(r.netBook) + '</div></div><button type="button" class="btn btn-sm btn-danger-soft" data-del-asset="' + idx + '">Hapus</button></div>';
+        }).join("") : '<div class="list-item"><div class="item-sub">Belum ada aset tetap.</div></div>';
+
+        // Permodalan 2017–2026
+        var byYear = {};
+        for (var y = 2017; y <= Math.max(2026, yr); y++) byYear[y] = 0;
+        d.capitals.forEach(function (c) {
+          var cy = Number(c.year);
+          byYear[cy] = (byYear[cy] || 0) + Number(c.amount || 0);
+        });
+        var cum = 0;
+        var recapHtml = Object.keys(byYear).sort().map(function (yKey) {
+          cum += byYear[yKey];
+          return '<div class="list-item"><div><div class="item-title">Tahun ' + yKey + '</div><div class="item-sub">Kumulatif s/d ' + yKey + ': ' + fmtRp(cum) + '</div></div><div class="amount-pos">' + fmtRp(byYear[yKey]) + '</div></div>';
+        }).join("");
+        el("capital-recap-list").innerHTML = recapHtml;
+        el("cap-total-all").textContent = fmtRp(capTotal);
+        el("cap-total-count").textContent = d.capitals.length + " catatan";
+        el("capital-entries-list").innerHTML = d.capitals.length ? d.capitals.map(function (c, idx) {
+          return '<div class="list-item"><div><div class="item-title">' + esc(c.source) + ' (' + c.year + ')</div><div class="item-sub">Penyertaan modal desa</div></div><div class="row-actions"><span class="amount-pos">' + fmtRp(c.amount) + '</span><button type="button" class="btn btn-sm btn-danger-soft" data-del-cap="' + idx + '">Hapus</button></div></div>';
+        }).join("") : '<div class="list-item"><div class="item-sub">Belum ada catatan modal.</div></div>';
+
+        // Arus Kas
+        var invOut = d.assets.reduce(function (s, a) { return s + Number(a.cost || 0); }, 0);
+        var opNet = inc - exp;
+        var cfNet = opNet - invOut + capTotal;
+        el("cashflow-card").innerHTML =
+          '<table><thead><tr><th>Aktivitas Arus Kas</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody>' +
+          '<tr><td>Arus Kas dari Aktivitas Operasi (Masuk - Keluar)</td><td class="num">' + fmtRp(opNet) + '</td></tr>' +
+          '<tr><td>Arus Kas dari Aktivitas Investasi (Perolehan Aset)</td><td class="num">-' + fmtRp(invOut) + '</td></tr>' +
+          '<tr><td>Arus Kas dari Aktivitas Pendanaan (Modal 2017–' + yr + ')</td><td class="num">' + fmtRp(capTotal) + '</td></tr>' +
+          '<tr><th>Kenaikan / Penurunan Kas Bersih</th><th class="num">' + fmtRp(cfNet) + '</th></tr>' +
+          '</tbody></table>';
+
+        // Sync select
+        el("tx-unit").innerHTML = d.units.map(function (u) { return '<option value="' + esc(u.name) + '">' + esc(u.name) + '</option>'; }).join("");
+        el("prof-name").value = d.profile.name;
+        el("prof-desa").value = d.profile.desa;
+        el("prof-user").value = d.profile.user;
+        el("prof-year").value = yr;
+
+        var shu = d.shuShares || { pades: 40, reserve: 30, incentive: 20, social: 10 };
+        var sp = Number(shu.pades || 0), sr = Number(shu.reserve || 0), si = Number(shu.incentive || 0), ss = Number(shu.social || 0);
+        var sSum = sp + sr + si + ss;
+        if (document.activeElement !== el("shu-pades")) el("shu-pades").value = sp;
+        if (document.activeElement !== el("shu-reserve")) el("shu-reserve").value = sr;
+        if (document.activeElement !== el("shu-incentive")) el("shu-incentive").value = si;
+        if (document.activeElement !== el("shu-social")) el("shu-social").value = ss;
+        var pill = el("shu-total-pill");
+        pill.textContent = "Total: " + sSum + "%";
+        pill.style.background = (Math.abs(sSum - 100) < 0.001) ? "var(--primary)" : "var(--crimson)";
+        el("shu-preview").innerHTML =
+          '<table><thead><tr><th>Peruntukan</th><th>%</th><th class="num">Estimasi (Rp)</th></tr></thead><tbody>' +
+          '<tr><td>PADes (Pendapatan Asli Desa)</td><td>' + sp + '%</td><td class="num">' + fmtRp(Math.round(profit * sp / 100)) + '</td></tr>' +
+          '<tr><td>Cadangan / laba ditahan</td><td>' + sr + '%</td><td class="num">' + fmtRp(Math.round(profit * sr / 100)) + '</td></tr>' +
+          '<tr><td>Insentif pengelola</td><td>' + si + '%</td><td class="num">' + fmtRp(Math.round(profit * si / 100)) + '</td></tr>' +
+          '<tr><td>Dana sosial / pemberdayaan</td><td>' + ss + '%</td><td class="num">' + fmtRp(Math.round(profit * ss / 100)) + '</td></tr>' +
+          '<tr><th>Laba bersih ' + yr + '</th><th>' + sSum + '%</th><th class="num">' + fmtRp(profit) + '</th></tr>' +
+          '</tbody></table>';
+      }
+
+      function openReport(mode) {
+        var d = loadData();
+        var yr = Number(d.profile.year || 2026);
+        var inc = 0, exp = 0;
+        var unitStats = {};
+        d.units.forEach(function (u) { unitStats[u.name] = { inc: 0, exp: 0 }; });
+        d.tx.forEach(function (t) {
+          var amt = Number(t.amount || 0);
+          if (t.type === "pendapatan") inc += amt; else exp += amt;
+          if (!unitStats[t.unit]) unitStats[t.unit] = { inc: 0, exp: 0 };
+          if (t.type === "pendapatan") unitStats[t.unit].inc += amt; else unitStats[t.unit].exp += amt;
+        });
+        var dep = computeDepreciation(d.assets, yr);
+        var capTotal = d.capitals.reduce(function (s, c) { return s + Number(c.amount || 0); }, 0);
+        var profit = inc - exp - dep.annual;
+
+        if (mode === "lpj") {
+          var assetCostTotal = d.assets.reduce(function (s, a) { return s + Number(a.cost || 0); }, 0);
+          var accumDepTotal = dep.rows.reduce(function (s, r) { return s + Number(r.accum || 0); }, 0);
+          var cashBalance = (inc - exp) + capTotal - dep.book;
+          var totalAssets = cashBalance + assetCostTotal - accumDepTotal;
+          var equityEnd = capTotal + profit;
+          var shuCfg = d.shuShares || { pades: 40, reserve: 30, incentive: 20, social: 10 };
+          var padesPct = Number(shuCfg.pades || 0), reservePct = Number(shuCfg.reserve || 0), incentivePct = Number(shuCfg.incentive || 0), socialPct = Number(shuCfg.social || 0);
+          var totalPct = padesPct + reservePct + incentivePct + socialPct;
+          var pades = Math.round(profit * padesPct / 100);
+          var reserve = Math.round(profit * reservePct / 100);
+          var incentive = Math.round(profit * incentivePct / 100);
+          var social = Math.round(profit * socialPct / 100);
+
+          var uRows = Object.keys(unitStats).map(function (n) {
+            var s = unitStats[n];
+            var netU = s.inc - s.exp;
+            return '<tr><td>' + esc(n) + '</td><td>Unit usaha desa</td><td class="num">' + fmtRp(s.inc) + '</td><td class="num">' + fmtRp(s.exp) + '</td></tr>';
+          }).join("");
+          uRows += '<tr><th>Konsolidasi</th><th></th><th class="num">' + fmtRp(inc) + '</th><th class="num">' + fmtRp(exp) + '</th></tr>';
+
+          var capByYear = {};
+          for (var cy = 2017; cy <= Math.max(2026, yr); cy++) capByYear[cy] = 0;
+          d.capitals.forEach(function (c) {
+            var yk = Number(c.year);
+            capByYear[yk] = (capByYear[yk] || 0) + Number(c.amount || 0);
+          });
+          var capCum = 0;
+          var capRows = Object.keys(capByYear).sort().map(function (yk) {
+            var val = capByYear[yk];
+            capCum += val;
+            return '<tr><td>Tahun ' + yk + '</td><td class="num">' + fmtRp(val) + '</td><td class="num">' + fmtRp(capCum) + '</td></tr>';
+          }).join("");
+
+          var todayStr = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+          el("report-modal-title").textContent = "LPJ tahunan Direktur";
+          el("report-modal-body").innerHTML =
+            '<div class="lpj-doc">' +
+              '<div class="lpj-kop" style="border-bottom:0;margin-bottom:18px;">' +
+                '<div style="font-size:12px;letter-spacing:0.18em;color:#374151;text-transform:uppercase;">DIREKTUR ' + esc(d.profile.name) + '</div>' +
+                '<h2 style="font-size:22px;margin:8px 0 6px;color:#111827;letter-spacing:0.03em;">LAPORAN PERTANGGUNGJAWABAN</h2>' +
+                '<div style="font-size:16px;margin:4px 0;">Tahun Buku ' + yr + '</div>' +
+                '<div style="font-size:14px;margin-top:8px;">Desa ' + esc(d.profile.desa) + '</div>' +
+              '</div>' +
+              '<div class="lpj-kop">' +
+                '<div class="lpj-desa">' + esc(d.profile.name) + '</div>' +
+                '<div class="lpj-meta">Desa ' + esc(d.profile.desa) + '</div>' +
+              '</div>' +
+
+              '<div class="lpj-section">' +
+                '<h3>I. PENDAHULUAN</h3>' +
+                '<p style="margin:6px 0 0;">Puji syukur, ' + esc(d.profile.name) + ' telah menjalankan kegiatan usaha selama tahun buku ' + yr + '. Laporan ini disampaikan kepada Musyawarah Desa sebagai pertanggungjawaban pengelolaan usaha dan keuangan.</p>' +
+              '</div>' +
+
+              '<div class="lpj-section">' +
+                '<h3>II. UNIT USAHA</h3>' +
+                '<table><thead><tr><th>Unit</th><th>Jenis</th><th class="num">Pendapatan</th><th class="num">Laba (rugi)</th></tr></thead><tbody>' + uRows + '</tbody></table>' +
+              '</div>' +
+
+              '<div class="lpj-section">' +
+                '<h3>III. LAPORAN LABA RUGI</h3>' +
+                '<table><tbody>' +
+                  '<tr><th>PENDAPATAN</th><th></th></tr>' +
+                  '<tr><td>Pendapatan usaha</td><td class="num">' + fmtRp(inc) + '</td></tr>' +
+                  '<tr><td>Pendapatan lain-lain</td><td class="num">' + fmtRp(0) + '</td></tr>' +
+                  '<tr><th>Jumlah pendapatan</th><th class="num">' + fmtRp(inc) + '</th></tr>' +
+                  '<tr><th>BEBAN</th><th></th></tr>' +
+                  '<tr><td>Beban kas operasional</td><td class="num">' + fmtRp(exp) + '</td></tr>' +
+                  '<tr><td>Beban penyusutan aset</td><td class="num">' + fmtRp(dep.annual) + '</td></tr>' +
+                  '<tr><th>Jumlah beban</th><th class="num">' + fmtRp(exp + dep.annual) + '</th></tr>' +
+                  '<tr><th>LABA BERSIH</th><th class="num">' + fmtRp(profit) + '</th></tr>' +
+                '</tbody></table>' +
+              '</div>' +
+
+              '<div class="lpj-section">' +
+                '<h3>IV. NERACA PER 31 DESEMBER ' + yr + '</h3>' +
+                '<table><thead><tr><th>ASET</th><th class="num">Jumlah</th><th>KEWAJIBAN &amp; EKUITAS</th><th class="num">Jumlah</th></tr></thead><tbody>' +
+                  '<tr><td>Kas &amp; bank</td><td class="num">' + fmtRp(cashBalance) + '</td><td>Utang pinjaman</td><td class="num">' + fmtRp(0) + '</td></tr>' +
+                  '<tr><td>Piutang</td><td class="num">' + fmtRp(0) + '</td><td>Penyertaan modal desa</td><td class="num">' + fmtRp(capTotal) + '</td></tr>' +
+                  '<tr><td>Aset tetap (harga perolehan)</td><td class="num">' + fmtRp(assetCostTotal) + '</td><td>Penyertaan modal masyarakat</td><td class="num">' + fmtRp(0) + '</td></tr>' +
+                  '<tr><td>Akumulasi penyusutan</td><td class="num">' + fmtRp(-accumDepTotal) + '</td><td>Saldo laba (tahun berjalan)</td><td class="num">' + fmtRp(profit) + '</td></tr>' +
+                  '<tr><th>JUMLAH ASET</th><th class="num">' + fmtRp(totalAssets) + '</th><th>JUMLAH KEWAJIBAN &amp; EKUITAS</th><th class="num">' + fmtRp(equityEnd) + '</th></tr>' +
+                '</tbody></table>' +
+              '</div>' +
+
+              '<div class="lpj-section">' +
+                '<h3>V. PERUBAHAN EKUITAS</h3>' +
+                '<table><tbody>' +
+                  '<tr><td>Modal / ekuitas awal</td><td class="num">' + fmtRp(0) + '</td></tr>' +
+                  '<tr><td>Penambahan penyertaan modal (2017–' + yr + ')</td><td class="num">' + fmtRp(capTotal) + '</td></tr>' +
+                  '<tr><td>Laba (rugi) tahun berjalan</td><td class="num">' + fmtRp(profit) + '</td></tr>' +
+                  '<tr><th>Ekuitas akhir tahun</th><th class="num">' + fmtRp(equityEnd) + '</th></tr>' +
+                '</tbody></table>' +
+              '</div>' +
+
+              '<div class="lpj-section">' +
+                '<h3>VI. RENCANA PEMBAGIAN HASIL USAHA</h3>' +
+                '<table><thead><tr><th>Peruntukan</th><th>%</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody>' +
+                  '<tr><td>PADes (Pendapatan Asli Desa)</td><td>' + padesPct + '%</td><td class="num">' + fmtRp(pades) + '</td></tr>' +
+                  '<tr><td>Cadangan / laba ditahan</td><td>' + reservePct + '%</td><td class="num">' + fmtRp(reserve) + '</td></tr>' +
+                  '<tr><td>Insentif pengelola</td><td>' + incentivePct + '%</td><td class="num">' + fmtRp(incentive) + '</td></tr>' +
+                  '<tr><td>Dana sosial / pemberdayaan</td><td>' + socialPct + '%</td><td class="num">' + fmtRp(social) + '</td></tr>' +
+                  '<tr><th>Laba bersih ' + yr + '</th><th>' + totalPct + '%</th><th class="num">' + fmtRp(profit) + '</th></tr>' +
+                '</tbody></table>' +
+              '</div>' +
+
+              '<div class="lpj-section">' +
+                '<h3>VII. REKAP PERMODALAN PER TAHUN (2017–' + yr + ')</h3>' +
+                '<table><thead><tr><th>Tahun</th><th class="num">Modal Tahun Ini</th><th class="num">Kumulatif</th></tr></thead><tbody>' + capRows + '</tbody></table>' +
+              '</div>' +
+
+              '<div class="lpj-section">' +
+                '<h3>VIII. KENDALA &amp; RENCANA TAHUN DEPAN</h3>' +
+                '<div style="border-bottom:1px dotted #64748b;padding:10px 0;color:#64748b;">Catatan kendala operasional dan rencana pengembangan usaha tahun berikutnya.</div>' +
+              '</div>' +
+
+              '<div class="lpj-ttd">' +
+                '<div><div>Mengetahui,</div><div>Kepala Desa selaku Penasihat</div><div class="lpj-ttd-line">( ___________________ )</div></div>' +
+                '<div><div>Pengawas</div><div>&nbsp;</div><div class="lpj-ttd-line">( ___________________ )</div></div>' +
+                '<div><div>' + esc(d.profile.desa) + ', ' + esc(todayStr) + '</div><div>Direktur / Bendahara</div><div class="lpj-ttd-line">' + esc(d.profile.user) + '</div></div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          el("report-modal-title").textContent = "Laporan Laba Rugi " + yr;
+          el("report-modal-body").innerHTML =
+            '<div class="lpj-doc"><div class="lpj-kop"><h2>Laporan Laba Rugi</h2><div class="lpj-desa">' + esc(d.profile.name) + ' · Desa ' + esc(d.profile.desa) + '</div></div>' +
+            '<table><tbody><tr><td>Pendapatan</td><td class="num">' + fmtRp(inc) + '</td></tr><tr><td>Beban Kas</td><td class="num">' + fmtRp(exp) + '</td></tr><tr><td>Penyusutan Aset</td><td class="num">' + fmtRp(dep.annual) + '</td></tr><tr><th>Laba Bersih</th><th class="num">' + fmtRp(profit) + '</th></tr></tbody></table></div>';
+        }
+        el("report-modal").classList.add("open");
+      }
+
+      function switchView(key) {
+        document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "view-" + key); });
+        document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-nav") === key); });
+        document.querySelectorAll(".drawer-item").forEach(function (d) { d.classList.toggle("active", d.getAttribute("data-drawer-nav") === key); });
+        el("drawer-backdrop").classList.remove("open");
+      }
+
+      el("btn-open-drawer").addEventListener("click", function () { el("drawer-backdrop").classList.add("open"); });
+      el("drawer-backdrop").addEventListener("click", function (e) { if (e.target === el("drawer-backdrop")) el("drawer-backdrop").classList.remove("open"); });
+      document.querySelectorAll("[data-drawer-nav]").forEach(function (b) { b.addEventListener("click", function () { switchView(b.getAttribute("data-drawer-nav")); }); });
+      document.querySelectorAll("[data-nav]").forEach(function (b) { b.addEventListener("click", function () { switchView(b.getAttribute("data-nav")); }); });
+      document.querySelectorAll("[data-jump]").forEach(function (b) { b.addEventListener("click", function () { switchView(b.getAttribute("data-jump")); }); });
+
+      function openTx(type, editIdx) {
+        var d = loadData();
+        if (typeof editIdx === "number" && d.tx[editIdx]) {
+          var t = d.tx[editIdx];
+          el("tx-edit-idx").value = String(editIdx);
+          el("tx-type").value = t.type;
+          el("tx-modal-title").textContent = t.type === "pendapatan" ? "Edit Pendapatan" : "Edit Beban";
+          el("tx-date").value = t.date || new Date().toISOString().slice(0, 10);
+          el("tx-unit").value = t.unit;
+          el("tx-desc").value = t.desc || "";
+          el("tx-amount").value = String(t.amount || 0);
+        } else {
+          el("tx-edit-idx").value = "";
+          el("tx-type").value = type;
+          el("tx-modal-title").textContent = type === "pendapatan" ? "Catat Pendapatan" : "Catat Beban";
+          el("tx-date").value = new Date().toISOString().slice(0, 10);
+          el("tx-desc").value = "";
+          el("tx-amount").value = "";
+        }
+        el("tx-modal").classList.add("open");
+      }
+      el("quick-income").addEventListener("click", function () { openTx("pendapatan"); });
+      el("quick-expense").addEventListener("click", function () { openTx("beban"); });
+      el("btn-add-tx").addEventListener("click", function () { openTx("pendapatan"); });
+      el("tx-close").addEventListener("click", function () { el("tx-modal").classList.remove("open"); });
+      el("tx-cancel").addEventListener("click", function () { el("tx-modal").classList.remove("open"); });
+      el("tx-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var d = loadData();
+        var editIdxStr = el("tx-edit-idx").value;
+        var payload = {
+          type: el("tx-type").value,
+          date: el("tx-date").value,
+          unit: el("tx-unit").value,
+          desc: el("tx-desc").value.trim(),
+          amount: Number(el("tx-amount").value || 0)
+        };
+        if (editIdxStr !== "" && d.tx[Number(editIdxStr)]) {
+          d.tx[Number(editIdxStr)] = payload;
+          showToast("Transaksi diperbarui.");
+        } else {
+          d.tx.push(payload);
+          showToast("Transaksi tersimpan.");
+        }
+        saveData(d); el("tx-modal").classList.remove("open"); renderAll();
+      });
+      el("kas-list").addEventListener("click", function (e) {
+        var ed = e.target.closest("[data-edit-tx]");
+        if (ed) {
+          var idx = Number(ed.getAttribute("data-edit-tx"));
+          var d = loadData();
+          if (!d.tx[idx]) return;
+          openTx(d.tx[idx].type, idx);
+          return;
+        }
+        var del = e.target.closest("[data-del-tx]");
+        if (del) {
+          var idx = Number(del.getAttribute("data-del-tx"));
+          var d = loadData();
+          var t = d.tx[idx];
+          if (!t) return;
+          if (!confirm('Hapus transaksi "' + t.desc + '"?')) return;
+          d.tx.splice(idx, 1);
+          saveData(d); renderAll(); showToast("Transaksi dihapus.");
+        }
+      });
+
+      // Unit CRUD
+      el("btn-add-unit").addEventListener("click", function () {
+        el("unit-modal-title").textContent = "Tambah Unit Usaha";
+        el("unit-old-name").value = ""; el("unit-name-input").value = ""; el("unit-desc-input").value = "";
+        el("unit-modal").classList.add("open");
+      });
+      el("unit-close").addEventListener("click", function () { el("unit-modal").classList.remove("open"); });
+      el("unit-cancel").addEventListener("click", function () { el("unit-modal").classList.remove("open"); });
+      el("unit-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var d = loadData();
+        var oldName = el("unit-old-name").value.trim();
+        var name = el("unit-name-input").value.trim();
+        var desc = el("unit-desc-input").value.trim();
+        if (oldName) {
+          d.units = d.units.map(function (u) { return u.name === oldName ? { name: name, desc: desc } : u; });
+          d.tx.forEach(function (t) { if (t.unit === oldName) t.unit = name; });
+        } else {
+          d.units.push({ name: name, desc: desc });
+        }
+        saveData(d); el("unit-modal").classList.remove("open"); renderAll(); showToast("Unit usaha disimpan.");
+      });
+      el("unit-list").addEventListener("click", function (e) {
+        var ed = e.target.closest("[data-edit-unit]");
+        if (ed) {
+          var d = loadData(); var u = d.units[Number(ed.getAttribute("data-edit-unit"))];
+          if (!u) return;
+          el("unit-modal-title").textContent = "Edit Unit Usaha";
+          el("unit-old-name").value = u.name; el("unit-name-input").value = u.name; el("unit-desc-input").value = u.desc || "";
+          el("unit-modal").classList.add("open"); return;
+        }
+        var del = e.target.closest("[data-del-unit]");
+        if (del) {
+          var d = loadData(); var idx = Number(del.getAttribute("data-del-unit"));
+          if (!confirm('Hapus unit "' + d.units[idx].name + '"?')) return;
+          d.units.splice(idx, 1); saveData(d); renderAll(); showToast("Unit dihapus.");
+        }
+      });
+
+      // Aset CRUD
+      el("btn-add-asset").addEventListener("click", function () { el("asset-modal").classList.add("open"); });
+      el("asset-close").addEventListener("click", function () { el("asset-modal").classList.remove("open"); });
+      el("asset-cancel").addEventListener("click", function () { el("asset-modal").classList.remove("open"); });
+      el("asset-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var d = loadData();
+        d.assets.push({
+          name: el("asset-name").value.trim(),
+          year: Number(el("asset-year").value || 2026),
+          life: Math.max(1, Number(el("asset-life").value || 1)),
+          cost: Number(el("asset-cost").value || 0)
+        });
+        saveData(d); el("asset-modal").classList.remove("open"); el("asset-form").reset(); renderAll(); showToast("Aset ditambahkan.");
+      });
+      el("asset-list").addEventListener("click", function (e) {
+        var del = e.target.closest("[data-del-asset]");
+        if (!del) return;
+        var d = loadData(); d.assets.splice(Number(del.getAttribute("data-del-asset")), 1);
+        saveData(d); renderAll(); showToast("Aset dihapus.");
+      });
+
+      // Permodalan CRUD
+      el("btn-add-capital").addEventListener("click", function () { el("cap-modal").classList.add("open"); });
+      el("cap-close").addEventListener("click", function () { el("cap-modal").classList.remove("open"); });
+      el("cap-cancel").addEventListener("click", function () { el("cap-modal").classList.remove("open"); });
+      el("cap-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var d = loadData();
+        d.capitals.push({ year: Number(el("cap-year").value || 2026), source: el("cap-source").value.trim(), amount: Number(el("cap-amount").value || 0) });
+        saveData(d); el("cap-modal").classList.remove("open"); el("cap-form").reset(); renderAll(); showToast("Modal dicatat.");
+      });
+      el("capital-entries-list").addEventListener("click", function (e) {
+        var del = e.target.closest("[data-del-cap]");
+        if (!del) return;
+        var d = loadData(); d.capitals.splice(Number(del.getAttribute("data-del-cap")), 1);
+        saveData(d); renderAll(); showToast("Catatan modal dihapus.");
+      });
+
+      // Laporan & WA
+      el("quick-pl").addEventListener("click", function () { openReport("pl"); });
+      el("quick-lpj").addEventListener("click", function () { openReport("lpj"); });
+      el("rep-pl").addEventListener("click", function () { openReport("pl"); });
+      el("rep-cf").addEventListener("click", function () { switchView("arus-kas"); });
+      el("rep-cap").addEventListener("click", function () { switchView("permodalan"); });
+      el("rep-lpj").addEventListener("click", function () { openReport("lpj"); });
+      el("report-close").addEventListener("click", function () { el("report-modal").classList.remove("open"); });
+      el("report-done").addEventListener("click", function () { el("report-modal").classList.remove("open"); });
+      function downloadBlob(content, mime, filename) {
+        var blob = new Blob(["\ufeff" + content], { type: mime + ";charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+      }
+      function safeFileName(title) {
+        return String(title || "laporan-bumdes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      }
+      el("report-export-doc").addEventListener("click", function () {
+        var title = el("report-modal-title").textContent || "Laporan BUMDes";
+        var body = el("report-modal-body").innerHTML;
+        var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+          '<head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+          '<style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111827;} ' +
+          '.lpj-kop{text-align:center;border-bottom:2pt double #1e2566;padding-bottom:8pt;margin-bottom:12pt;} ' +
+          'h2{margin:0;font-size:14pt;color:#1e2566;} h3{font-size:11.5pt;color:#1e2566;margin:10pt 0 4pt;} ' +
+          'table{width:100%;border-collapse:collapse;margin-top:6pt;} th,td{border:1px solid #94a3b8;padding:5pt 6pt;font-size:10.5pt;} ' +
+          'th{background:#f1f5f9;color:#1e2566;} .num{text-align:right;} ' +
+          '.lpj-ttd{width:100%;margin-top:20pt;text-align:center;} .lpj-ttd-line{margin-top:42pt;font-weight:bold;text-decoration:underline;}</style>' +
+          '</head><body>' + body + '</body></html>';
+        downloadBlob(html, "application/msword", safeFileName(title) + ".doc");
+        showToast("File Word (.doc) diunduh.");
+      });
+      el("report-export-xls").addEventListener("click", function () {
+        var title = el("report-modal-title").textContent || "Laporan BUMDes";
+        var body = el("report-modal-body").innerHTML;
+        var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+          '<head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+          '<style>table{border-collapse:collapse;} th,td{border:1px solid #cbd5e1;padding:4px 6px;} th{background:#f1f5f9;font-weight:bold;} .num{text-align:right;}</style>' +
+          '</head><body><h2>' + esc(title) + '</h2>' + body + '</body></html>';
+        downloadBlob(html, "application/vnd.ms-excel", safeFileName(title) + ".xls");
+        showToast("File Excel (.xls) diunduh.");
+      });
+      el("report-print").addEventListener("click", function () { window.print(); });
+      el("btn-wa-hero").addEventListener("click", function () {
+        var d = loadData();
+        var msg = "Ringkasan " + d.profile.name + " (" + d.profile.year + ") - Kas: " + el("hero-cash").textContent + " | " + el("hero-profit").textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(msg);
+        showToast("Ringkasan WA disalin.");
+      });
+
+      // Pengaturan
+      function readShuInputs() {
+        return {
+          pades: Math.max(0, Number(el("shu-pades").value || 0)),
+          reserve: Math.max(0, Number(el("shu-reserve").value || 0)),
+          incentive: Math.max(0, Number(el("shu-incentive").value || 0)),
+          social: Math.max(0, Number(el("shu-social").value || 0))
+        };
+      }
+      ["shu-pades", "shu-reserve", "shu-incentive", "shu-social"].forEach(function (id) {
+        el(id).addEventListener("input", function () {
+          var d = loadData();
+          d.shuShares = readShuInputs();
+          saveData(d);
+          renderAll();
+        });
+      });
+      el("btn-save-shu").addEventListener("click", function () {
+        var cfg = readShuInputs();
+        var sum = cfg.pades + cfg.reserve + cfg.incentive + cfg.social;
+        var d = loadData();
+        d.shuShares = cfg;
+        saveData(d);
+        renderAll();
+        if (Math.abs(sum - 100) > 0.001) {
+          showToast("Tersimpan (catatan: total " + sum + "%, idealnya 100%).");
+        } else {
+          showToast("Pembagian hasil usaha disimpan.");
+        }
+      });
+      el("btn-reset-shu").addEventListener("click", function () {
+        var d = loadData();
+        d.shuShares = { pades: 40, reserve: 30, incentive: 20, social: 10 };
+        saveData(d);
+        renderAll();
+        showToast("SHU dikembalikan ke 40/30/20/10.");
+      });
+            el("btn-save-prof").addEventListener("click", function () {
+        var d = loadData();
+        d.profile.name = el("prof-name").value.trim() || d.profile.name;
+        d.profile.desa = el("prof-desa").value.trim() || d.profile.desa;
+        d.profile.user = el("prof-user").value.trim() || d.profile.user;
+        d.profile.year = Number(el("prof-year").value || 2026);
+        saveData(d); renderAll(); showToast("Profil disimpan.");
+      });
+      el("btn-seed-demo").addEventListener("click", function () { saveData(JSON.parse(JSON.stringify(DEFAULT_DATA))); renderAll(); showToast("Data demo 2017–2026 dimuat."); });
+      el("btn-backup-json").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(loadData(), null, 2)], { type: "application/json" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "bumdes-wanakerta-backup.json"; a.click();
+      });
+      el("btn-reset-all").addEventListener("click", function () {
+        if (!confirm("Reset semua data ke kosong?")) return;
+        saveData({ profile: DEFAULT_DATA.profile, units: DEFAULT_DATA.units.slice(), tx: [], assets: [], capitals: [] });
+        renderAll(); showToast("Data direset.");
+      });
+      el("kas-search").addEventListener("input", renderAll);
+      el("kas-type").addEventListener("change", renderAll);
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
